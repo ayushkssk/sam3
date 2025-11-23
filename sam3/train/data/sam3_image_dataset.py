@@ -15,7 +15,13 @@ from typing import Any, Callable, Dict, List, Optional, Set, Tuple, Union
 import torch
 import torch.utils.data
 import torchvision
-from decord import cpu, VideoReader
+try:
+    from decord import cpu, VideoReader
+    HAS_DECORD = True
+except ImportError:
+    HAS_DECORD = False
+    cpu = None
+    VideoReader = None
 from iopath.common.file_io import g_pathmgr
 
 from PIL import Image as PILImage
@@ -203,6 +209,8 @@ class CustomCocoDetectionAPI(VisionDataset):
                 if ".mp4" in path and path[-4:] == ".mp4":
                     # Going to load a video frame
                     video_path, frame = path.split("@")
+                    if not HAS_DECORD:
+                        raise ImportError("decord is required to load video files. Please install it.")
                     video = VideoReader(video_path, ctx=cpu(0))
                     # Convert to PIL image
                     all_images.append(

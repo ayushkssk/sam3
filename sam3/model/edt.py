@@ -3,8 +3,18 @@
 """Triton kernel for euclidean distance transform (EDT)"""
 
 import torch
-import triton
-import triton.language as tl
+try:
+    import triton
+    import triton.language as tl
+    HAS_TRITON = True
+except ImportError:
+    HAS_TRITON = False
+    # Mock triton.jit to avoid decorator errors
+    class MockTriton:
+        @staticmethod
+        def jit(func):
+            return func
+    triton = MockTriton()
 
 """
 Disclaimer: This implementation is not meant to be extremely efficient. A CUDA kernel would likely be more efficient.
